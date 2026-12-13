@@ -1,0 +1,9 @@
+{
+  "_note": "FICTIONAL TEST DATA. Not a real person.",
+  "referrer_name": "Test Clinician", "referrer_role": "Social worker", "referrer_site": "Example Clinic, Unit 4",
+  "patient_first_name": "Alex", "patient_last_name": "Example", "contact_method": "Text",
+  "safe_to_leave_message": false, "preferred_language": "Spanish", "needs_interpreter": true,
+  "patient_consents": true, "safety_concern": "unknown",
+  "ihelp_income": true, "ihelp_housing": true, "ihelp_employment": false, "ihelp_legal_status": null, "ihelp_family": false,
+  "has_deadline": true, "deadline_what": "Notice to quit", "deadline_date": "2027-01-15"
+}
