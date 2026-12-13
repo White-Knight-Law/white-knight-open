@@ -1,0 +1,36 @@
+# One fact sheet per entity. Never share it across entities.
+# Mark anything unknown as DECISION or UNKNOWN. Never guess.
+run:
+  slug: example-program
+  display_name: "Example Legal & Financial Recovery Program"
+  entity_type: program          # for-profit | nonprofit | program
+  parent_entity: UNKNOWN         # for a program: the sponsoring nonprofit (e.g. White Knight)
+  stage: 0
+  template_version: 1.0.0
+  jira: { project: C3, label: example-program }
+legal:
+  legal_name: DECISION
+  state_of_formation: NY
+  ein: UNKNOWN
+  irs_determination_letter: UNKNOWN   # nonprofits only
+  ny_charities_registration: UNKNOWN  # CHAR410; then the annual CHAR500
+  sam_uei: UNKNOWN
+  registered_address: DECISION
+officers_and_board:
+  founder: DECISION
+  independent_directors: []           # nonprofits: independent majority required
+  conflict_policy_adopted: false
+mission: DECISION
+domains:
+  primary: DECISION
+  defensive: []
+  email_domain: DECISION              # never gmail or yahoo for validations
+firewall:
+  shares_data_with: []                # must stay empty unless there's a fair-market agreement approved by independent directors
+  shares_money_with: []
+  notes: "No client, patient, victim or donor data moves to any other entity."
+privacy:
+  handles_phi: false
+  handles_part2_sud_records: false
+  handles_victim_data: false
+  processing: local-only              # local-only | baa-covered
