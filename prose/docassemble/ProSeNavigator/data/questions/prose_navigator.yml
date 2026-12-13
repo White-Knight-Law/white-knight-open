@@ -1,0 +1,130 @@
+---
+metadata:
+  title: Pro Se Navigator — next steps for people representing themselves
+  short title: Pro Se Navigator
+  description: |
+    Open source, forked off the Suffolk LIT Lab Assembly Line and ALWeaver
+    (docassemble). Plain-language legal information for self-represented
+    litigants in New York State Supreme Court. Legal information, not legal
+    advice. White Knight Law Inc. is a 501(c)(3) technology nonprofit, not a
+    law firm.
+  revision_date: 2026-12-13
+---
+include:
+  - docassemble.AssemblyLine:assembly_line.yml
+---
+features:
+  navigation: True
+  progress bar: True
+---
+sections:
+  - start: Start
+  - papers: Your papers
+  - help: Free help
+  - plan: Your plan
+---
+mandatory: True
+code: |
+  nav.set_section('start')
+  understands_not_advice
+  nav.set_section('papers')
+  role
+  received_papers
+  if received_papers:
+    paper_type
+    date_served
+  nav.set_section('help')
+  income_limited
+  wants_free_help
+  nav.set_section('plan')
+  plan_ready
+  prose_plan
+---
+question: Before we start
+subquestion: |
+  This tool gives **legal information**, not legal advice. It does not
+  create a lawyer-client relationship. Court rules and deadlines change and
+  depend on your facts. **Check every deadline with the court clerk, the
+  court's Help Center, or a lawyer.**
+
+  Nothing you type here is sent anywhere unless you choose to save or share it.
+fields:
+  - I understand: understands_not_advice
+    datatype: yesnowide
+validation code: |
+  if not understands_not_advice:
+    validation_error("Please confirm to continue.")
+---
+question: Which side are you on?
+field: role
+choices:
+  - I was sued or served (defendant / respondent): defendant
+  - I want to start a case (plaintiff / petitioner): plaintiff
+  - I'm not sure: unsure
+---
+question: Did you receive court papers?
+fields:
+  - Did someone give or mail you court papers?: received_papers
+    datatype: yesnoradio
+---
+question: What kind of papers?
+field: paper_type
+choices:
+  - Summons and complaint: summons
+  - Notice of motion or order to show cause: motion
+  - Notice of petition (landlord-tenant): petition
+  - A judgment or restraining notice: judgment
+  - Something else / not sure: other
+---
+question: When did you get them?
+subquestion: The date you were handed the papers, or the date they arrived in the mail.
+fields:
+  - Date: date_served
+    datatype: date
+---
+question: Free help you may qualify for
+fields:
+  - Is money tight enough that paying court fees would be hard?: income_limited
+    datatype: yesnoradio
+  - Would you like a list of free legal help near you?: wants_free_help
+    datatype: yesnoradio
+---
+code: |
+  steps = []
+  if received_papers and paper_type == 'summons':
+    steps.append("**Answer on time.** In New York State Supreme Court, the time to respond to a summons is usually 20 days if you were handed the papers, and 30 days after service is complete if served another way (CPLR 320 and 3012). Count from " + format_date(date_served) + " and **confirm the exact date with the clerk.**")
+  if received_papers and paper_type == 'motion':
+    steps.append("**Find the return date** printed on the motion. That is the day the court decides it. Opposition papers are often due days before. Read the papers for the exact dates and ask the Help Center.")
+  if received_papers and paper_type == 'petition':
+    steps.append("**Landlord-tenant cases move fast.** Go to the court on the date on the petition. Ask the Help Center about free tenant lawyers; many New York tenants have a right to counsel.")
+  if received_papers and paper_type == 'judgment':
+    steps.append("**A judgment may already exist.** Ask the clerk whether you can ask the court to vacate it (often by order to show cause), and check which of your money is exempt from collection.")
+  if received_papers and paper_type == 'other':
+    steps.append("**Bring the papers to the court's Help Center** and ask what kind they are and what the deadline is.")
+  if role == 'plaintiff':
+    steps.append("**Before you file,** check that New York is the right place, that the time limit (statute of limitations) has not run out, and whether the case belongs in Supreme Court, Civil Court, or Small Claims.")
+  if role == 'unsure':
+    steps.append("**Bring every paper you have to the court Help Center.** They can tell you which side you are on and what the papers mean.")
+  if income_limited:
+    steps.append("**Ask to waive court fees.** New York lets people who cannot afford fees ask the court to proceed without paying them (\"poor person\" relief, CPLR 1101).")
+  steps.append("**Keep a copy of everything** you file or receive, and write down every date.")
+  steps.append("**File and check your case online** where your court allows it, using NYSCEF or the court's own system.")
+  plan_ready = True
+---
+event: prose_plan
+question: Your next steps
+subquestion: |
+  % for s in steps:
+  1. ${ s }
+  % endfor
+
+  % if wants_free_help:
+  ### Free help
+  * The court's **Help Center** for unrepresented litigants (ask the clerk where it is).
+  * **LawHelpNY** (lawhelpny.org): free legal aid finder.
+  * Your local **legal aid society** or **bar association referral service**.
+  % endif
+
+  *Legal information, not legal advice. Verify every deadline.*
+buttons:
+  - Start over: restart
