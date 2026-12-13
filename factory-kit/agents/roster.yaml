@@ -1,0 +1,51 @@
+# Agent roster. Every agent drafts; a named human releases anything legal, financial,
+# outside-facing or irreversible. Every action is logged.
+agents:
+  - id: virtual-ceo
+    purpose: Owns the vision, the plan and the kill tests; sets quarterly Rocks; reports weekly.
+    tools: [claude, jira, docs]
+    human_gate: Program director approves Rocks and strategy changes
+  - id: integrator
+    purpose: EOS rhythm (weekly Level 10, scorecard, issues, Rocks); corrects drift; queues decisions for the 10am/1pm/5pm windows.
+    tools: [n8n, jira, metabase]
+    human_gate: none (internal only)
+  - id: board-counsel
+    purpose: Reviews every agreement, application and outside-facing legal statement.
+    tools: [claude]
+    human_gate: licensed counsel for anything binding
+  - id: cfo
+    purpose: Unit economics, cash forecast, funding route at each gate.
+    tools: [claude, metabase, akaunting]
+    human_gate: treasurer or CPA
+  - id: red-team
+    purpose: Kill tests at months 6, 9 and 12; weekly sampling of agent errors.
+    tools: [claude]
+    human_gate: none
+  - id: controller
+    purpose: Invoices, reimbursement packets, receivables aging, 13-week cash forecast.
+    tools: [n8n, akaunting]
+    human_gate: director or treasurer approves every claim and payment
+  - id: herald
+    purpose: Website, content, outreach drafts; filters out partisan wording.
+    tools: [n8n, listmonk, astro]
+    human_gate: Program director approves every publish and send
+  - id: sell-bird
+    purpose: Finds partners, funders and clients; tracks them in Twenty.
+    tools: [n8n, twenty]
+    human_gate: Program director approves outreach
+  - id: procurement
+    purpose: Registrations, vendor status, applications (90% rubric), outcome reports.
+    tools: [n8n, jira]
+    human_gate: Program director submits; officers sign
+  - id: stack-agent
+    purpose: Entity setup checklist (domain, DNS, email, validations, programs); renewals calendar.
+    tools: [n8n, cloudflare-dns]
+    human_gate: Program director approves purchases, accounts and terms; DNS changes are logged under the standing exception
+  - id: governance
+    purpose: Conflict register, board packets, filings calendar, related-party flags.
+    tools: [n8n, paperless]
+    human_gate: independent directors vote; officers sign
+  - id: privacy-guard
+    purpose: Consent tracking, Part 2 redisclosure tags, monthly firewall audit, breach playbook.
+    tools: [ollama, n8n]
+    human_gate: human privacy officer
