@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Remedy referral",
+  "type": "object",
+  "required": ["referrer_name","referrer_site","patient_first_name","patient_consents","safety_concern"],
+  "properties": {
+    "referrer_name": {"type":"string"}, "referrer_role": {"type":"string"}, "referrer_site": {"type":"string"},
+    "patient_first_name": {"type":"string"}, "patient_last_name": {"type":"string"},
+    "contact_method": {"enum":["Phone call","Text","Email","In person at next visit"]},
+    "safe_to_leave_message": {"type":"boolean"}, "preferred_language": {"type":"string"}, "needs_interpreter": {"type":"boolean"},
+    "patient_consents": {"const": true, "description":"Referral is invalid without explicit consent. Never inferred."},
+    "safety_concern": {"enum":["yes","no","unknown"], "description":"Never guessed."},
+    "ihelp_income": {"type":["boolean","null"]}, "ihelp_housing": {"type":["boolean","null"]},
+    "ihelp_employment": {"type":["boolean","null"]}, "ihelp_legal_status": {"type":["boolean","null"], "description":"Only if the patient raised it."},
+    "ihelp_family": {"type":["boolean","null"]},
+    "has_deadline": {"type":"boolean"}, "deadline_what": {"type":"string"}, "deadline_date": {"type":"string","format":"date"}
+  }
+}
