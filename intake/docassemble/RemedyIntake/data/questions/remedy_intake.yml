@@ -1,0 +1,190 @@
+---
+metadata:
+  title: Remedy — clinician referral and IHELP screening
+  short title: Remedy intake
+  description: |
+    A clinician-started legal referral for medical-legal partnerships.
+    Open source, forked off the Suffolk LIT Lab Document Assembly Line
+    (docassemble-AssemblyLine). Test data only. No real client data
+    belongs in this repository.
+  authors:
+    - White Knight Law Inc. (501(c)(3) technology nonprofit, not a law firm)
+  revision_date: 2026-12-13
+---
+include:
+  - docassemble.AssemblyLine:assembly_line.yml
+---
+features:
+  navigation: True
+  progress bar: True
+---
+sections:
+  - referrer: Who is referring
+  - patient: Patient and contact
+  - consent: Consent
+  - safety: Safety
+  - ihelp: IHELP screening
+  - deadlines: Deadlines
+  - review: Review
+---
+mandatory: True
+code: |
+  nav.set_section('referrer')
+  referrer_name
+  nav.set_section('patient')
+  patient_first_name
+  nav.set_section('consent')
+  if not patient_consents:
+    no_consent_stop
+  nav.set_section('safety')
+  safety_concern
+  nav.set_section('ihelp')
+  ihelp_income
+  ihelp_housing
+  ihelp_employment
+  ihelp_legal_status
+  ihelp_family
+  nav.set_section('deadlines')
+  has_deadline
+  nav.set_section('review')
+  brief_ready
+  referral_brief
+---
+question: Who is making this referral?
+fields:
+  - Your name: referrer_name
+  - Your role: referrer_role
+    choices:
+      - Physician
+      - Nurse
+      - Social worker
+      - Patient navigator
+      - Other
+  - Clinic or unit: referrer_site
+  - Your work email: referrer_email
+    datatype: email
+---
+question: Patient and best way to reach them
+fields:
+  - First name: patient_first_name
+  - Last name: patient_last_name
+  - Phone: patient_phone
+    required: False
+  - Email: patient_email
+    datatype: email
+    required: False
+  - Best way to reach them: contact_method
+    choices:
+      - Phone call
+      - Text
+      - Email
+      - In person at next visit
+  - Is it safe to leave a message?: safe_to_leave_message
+    datatype: yesnoradio
+  - Preferred language: preferred_language
+    default: English
+  - Needs an interpreter?: needs_interpreter
+    datatype: yesnoradio
+---
+question: Has the patient agreed to be referred?
+subquestion: |
+  Ask the patient directly. **Never assume consent.** The program will not
+  contact anyone who has not agreed.
+fields:
+  - The patient agrees to share this information with the legal team: patient_consents
+    datatype: yesnoradio
+---
+event: no_consent_stop
+question: Referral not sent
+subquestion: |
+  Without the patient's consent nothing is shared. You can give the patient
+  the program's public contact sheet instead.
+buttons:
+  - Restart: restart
+---
+question: Safety
+subquestion: |
+  Answer only what the patient told you. **Do not guess.** If someone is in
+  immediate danger, follow your clinic's emergency protocol first.
+fields:
+  - Did the patient raise a safety concern at home or from another person?: safety_concern
+    input type: radio
+    choices:
+      - "Yes": "yes"
+      - "No": "no"
+      - "Patient did not say / not asked": "unknown"
+---
+question: Income and benefits
+fields:
+  - Benefits denied, cut off or reduced (SNAP, Medicaid, SSI/SSD, cash assistance)?: ihelp_income
+    datatype: yesnomaybe
+---
+question: Housing and utilities
+fields:
+  - Eviction notice, unsafe conditions, or utility shut-off?: ihelp_housing
+    datatype: yesnomaybe
+---
+question: Employment and education
+fields:
+  - Work leave, job loss tied to health, or school services problem?: ihelp_employment
+    datatype: yesnomaybe
+---
+question: Legal status
+subquestion: |
+  Record only what the patient chose to tell you. **Never guess immigration
+  status**, and do not ask about it unless the patient raises it.
+fields:
+  - Did the patient ask for help with an immigration or status question?: ihelp_legal_status
+    datatype: yesnomaybe
+---
+question: Personal and family stability
+fields:
+  - Custody, guardianship, advance directives, or protective order needs?: ihelp_family
+    datatype: yesnomaybe
+---
+question: Any dates coming up?
+subquestion: Court papers, a notice to quit, a benefits cut-off, a hearing.
+fields:
+  - Is there a deadline?: has_deadline
+    datatype: yesnoradio
+  - What is it?: deadline_what
+    show if: has_deadline
+  - Date: deadline_date
+    datatype: date
+    show if: has_deadline
+  - Anything else the legal team should know (two or three sentences): notes
+    datatype: area
+    required: False
+---
+code: |
+  needs = []
+  if ihelp_income: needs.append("Income and benefits")
+  if ihelp_housing: needs.append("Housing and utilities")
+  if ihelp_employment: needs.append("Employment and education")
+  if ihelp_legal_status: needs.append("Legal status")
+  if ihelp_family: needs.append("Personal and family stability")
+  urgent = bool(has_deadline) or safety_concern == "yes"
+  brief_ready = True
+---
+event: referral_brief
+question: |
+  % if urgent:
+  URGENT —
+  % endif
+  Referral brief
+subquestion: |
+  **Next action:** ${ "Call the patient today — " + deadline_what + " on " + format_date(deadline_date) if has_deadline else "Contact the patient within two business days" }.
+
+  **Needs flagged:** ${ comma_and_list(needs) if needs else "None flagged — review notes" }
+
+  **Safety:** ${ {"yes": "Concern raised — use safe contact method only", "no": "No concern raised", "unknown": "Not asked / not said"}[safety_concern] }
+
+  **Contact:** ${ contact_method }${ "" if safe_to_leave_message else " (do NOT leave a message)" } · Language: ${ preferred_language }${ " · interpreter needed" if needs_interpreter else "" }
+
+  **Referred by:** ${ referrer_name }, ${ referrer_role }, ${ referrer_site }
+
+  % if notes:
+  **Notes:** ${ notes }
+  % endif
+buttons:
+  - Start a new referral: restart
